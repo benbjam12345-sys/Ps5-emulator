@@ -1,0 +1,76 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "PlayStationOSMobile-iOS-Project.zip"
+      - ".github/workflows/build-ipa.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Unpack project
+        run: |
+          mkdir -p build-src
+          unzip -q PlayStationOSMobile-iOS-Project.zip -d build-src
+          test -d build-src/PlayStationOSMobile
+
+      - name: Create Xcode project
+        working-directory: build-src
+        run: |
+          cat > project.yml <<'YAML'
+          name: PlayStationOSMobile
+          options:
+            bundleIdPrefix: com.friendlyumbrella
+            deploymentTarget:
+              iOS: "17.0"
+          targets:
+            PlayStationOSMobile:
+              type: application
+              platform: iOS
+              sources:
+                - path: PlayStationOSMobile
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.friendlyumbrella.playstationosmobile
+                  PRODUCT_NAME: PlayStationOSMobile
+                  SWIFT_VERSION: "5.0"
+                  TARGETED_DEVICE_FAMILY: "1,2"
+                  INFOPLIST_KEY_CFBundleDisplayName: "PlayStation OS"
+                  INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+                  GENERATE_INFOPLIST_FILE: "YES"
+          YAML
+          xcodegen generate
+
+      - name: Build unsigned app
+        working-directory: build-src
+        run: |
+          xcodebuild -project PlayStationOSMobile.xcodeproj \
+            -scheme PlayStationOSMobile \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        working-directory: build-src
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/PlayStationOSMobile.app Payload/
+          /usr/bin/zip -qry PlayStationOSMobile-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayStationOSMobile-unsigned-IPA
+          path: build-src/PlayStationOSMobile-unsigned.ipa
+          if-no-files-found: error
