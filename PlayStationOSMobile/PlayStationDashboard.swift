@@ -19,7 +19,7 @@ private enum PSTheme {
     static let muted = Color.white.opacity(0.62)
 }
 
-private struct PSNavItem: Identifiable {\n    let title: String\n    let icon: String\n    var id: String { title }\n}\n\nprivate struct PSGame: Identifiable {
+private struct PSGame: Identifiable {
     let id = UUID()
     let name: String
     let subtitle: String
