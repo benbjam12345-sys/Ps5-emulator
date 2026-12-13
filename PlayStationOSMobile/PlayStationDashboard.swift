@@ -197,7 +197,7 @@ struct PlayStationDashboard: View {
                         Image(systemName: item.1).font(.system(size: 17, weight: .semibold))
                         Text(item.0).font(.system(size: 9, weight: .semibold))
                     }
-                    .foregroundStyle(tab == item.title ? .white : PSTheme.muted)
+                    .foregroundStyle(tab == item.0 ? .white : PSTheme.muted)
                     .frame(maxWidth: .infinity).padding(.vertical, 11)
                     .background(tab == item.0 ? PSTheme.blue.opacity(0.25) : .clear, in: RoundedRectangle(cornerRadius: 12))
                 }.buttonStyle(.plain)
