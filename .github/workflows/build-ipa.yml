@@ -22,6 +22,27 @@ jobs:
           mkdir -p build-src
           unzip -q PlayStationOSMobile-iOS-Project.zip -d build-src
           test -d build-src/PlayStationOSMobile
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("build-src/PlayStationOSMobile/ConsoleRootView.swift")
+          s = p.read_text()
+          token = ".onExitCommand"
+          while token in s:
+              start = s.index(token)
+              brace = s.index("{", start)
+              depth = 0
+              end = brace
+              for i in range(brace, len(s)):
+                  if s[i] == "{":
+                      depth += 1
+                  elif s[i] == "}":
+                      depth -= 1
+                      if depth == 0:
+                          end = i + 1
+                          break
+              s = s[:start] + s[end:]
+          p.write_text(s)
+          PY
 
       - name: Create Xcode project
         working-directory: build-src
