@@ -6,6 +6,7 @@ on:
     paths:
       - "PlayStationOSMobile-iOS-Project.zip"
       - ".github/workflows/build-ipa.yml"
+      - "PlayStationOSMobile/**"
 
 jobs:
   build:
@@ -22,6 +23,8 @@ jobs:
           mkdir -p build-src
           unzip -q PlayStationOSMobile-iOS-Project.zip -d build-src
           test -d build-src/PlayStationOSMobile
+          cp PlayStationOSMobile/PlayStationDashboard.swift build-src/PlayStationOSMobile/PlayStationDashboard.swift
+          printf '%s\n' '// App entry point is declared in PlayStationDashboard.swift' > build-src/PlayStationOSMobile/PlayStationOSMobileApp.swift
           python3 - <<'PY'
           from pathlib import Path
           p = Path("build-src/PlayStationOSMobile/ConsoleRootView.swift")
