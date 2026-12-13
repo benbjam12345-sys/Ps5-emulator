@@ -1,5 +1,6 @@
 import SwiftUI
 import GameController
+import UIKit
 
 @main
 struct PlayStationOSMobileApp: App {
@@ -18,7 +19,7 @@ private enum PSTheme {
     static let muted = Color.white.opacity(0.62)
 }
 
-private struct PSGame: Identifiable {
+private struct PSNavItem: Identifiable {\n    let title: String\n    let icon: String\n    var id: String { title }\n}\n\nprivate struct PSGame: Identifiable {
     let id = UUID()
     let name: String
     let subtitle: String
@@ -196,7 +197,7 @@ struct PlayStationDashboard: View {
                         Image(systemName: item.1).font(.system(size: 17, weight: .semibold))
                         Text(item.0).font(.system(size: 9, weight: .semibold))
                     }
-                    .foregroundStyle(tab == item.0 ? .white : PSTheme.muted)
+                    .foregroundStyle(tab == item.title ? .white : PSTheme.muted)
                     .frame(maxWidth: .infinity).padding(.vertical, 11)
                     .background(tab == item.0 ? PSTheme.blue.opacity(0.25) : .clear, in: RoundedRectangle(cornerRadius: 12))
                 }.buttonStyle(.plain)
