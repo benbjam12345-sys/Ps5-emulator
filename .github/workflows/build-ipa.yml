@@ -1,4 +1,4 @@
-name: Build iOS IPA
+name: Build GTA VI iPhone IPA
 
 on:
   workflow_dispatch:
@@ -51,24 +51,24 @@ jobs:
         working-directory: build-src
         run: |
           cat > project.yml <<'YAML'
-          name: PlayStationOSMobile
+          name: GTAVIPhone
           options:
             bundleIdPrefix: com.friendlyumbrella
             deploymentTarget:
               iOS: "17.0"
           targets:
-            PlayStationOSMobile:
+            GTAVIPhone:
               type: application
               platform: iOS
               sources:
                 - path: PlayStationOSMobile
               settings:
                 base:
-                  PRODUCT_BUNDLE_IDENTIFIER: com.friendlyumbrella.playstationosmobile
-                  PRODUCT_NAME: PlayStationOSMobile
+                  PRODUCT_BUNDLE_IDENTIFIER: com.friendlyumbrella.gtaviremote
+                  PRODUCT_NAME: GTAVIPhone
                   SWIFT_VERSION: "5.0"
                   TARGETED_DEVICE_FAMILY: "1,2"
-                  INFOPLIST_KEY_CFBundleDisplayName: "PlayStation OS"
+                  INFOPLIST_KEY_CFBundleDisplayName: "GTA VI Remote"
                   INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
                   GENERATE_INFOPLIST_FILE: "YES"
           YAML
@@ -77,8 +77,8 @@ jobs:
       - name: Build unsigned app
         working-directory: build-src
         run: |
-          xcodebuild -project PlayStationOSMobile.xcodeproj \
-            -scheme PlayStationOSMobile \
+          xcodebuild -project GTAVIPhone.xcodeproj \
+            -scheme GTAVIPhone \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
@@ -89,12 +89,12 @@ jobs:
         working-directory: build-src
         run: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/PlayStationOSMobile.app Payload/
-          /usr/bin/zip -qry PlayStationOSMobile-unsigned.ipa Payload
+          cp -R build/Build/Products/Release-iphoneos/GTAVIPhone.app Payload/
+          /usr/bin/zip -qry GTA-VI-Remote-unsigned.ipa Payload
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PlayStationOSMobile-unsigned-IPA
-          path: build-src/PlayStationOSMobile-unsigned.ipa
+          name: GTA-VI-Remote-unsigned-IPA
+          path: build-src/GTA-VI-Remote-unsigned.ipa
           if-no-files-found: error
